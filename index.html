@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Poets in Time</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261227-filter2">
   <script defer src="poets-data.js"></script>
-  <script defer src="timeline.js"></script>
+  <script defer src="timeline.js?v=20261227-filter2"></script>
 </head>
 <body>
-  <div class="filter-controls" role="group" aria-label="Poet filter">
-    <button type="button" class="timeline-button" id="poet-filter" aria-controls="lanes">Filter poets</button>
-    <button type="button" class="timeline-button" id="cancel-filter" hidden>Cancel</button>
-    <span id="filter-status" class="sr-only" role="status"></span>
-  </div>
   <main class="timeline" id="timeline" aria-label="Poets in Time">
+    <div class="filter-controls" role="group" aria-label="Poet filter">
+      <button type="button" class="timeline-button" id="poet-filter" aria-controls="lanes">Filter poets</button>
+      <button type="button" class="timeline-button" id="cancel-filter" hidden>Cancel</button>
+      <span id="filter-status" class="sr-only" role="status"></span>
+    </div>
     <section id="viewport" class="viewport" tabindex="0" aria-label="Literary periods and poet lifelines">
       <div id="chart" class="chart">
         <div id="eras" class="eras"></div>

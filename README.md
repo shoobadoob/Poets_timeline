@@ -4,7 +4,7 @@ Open `index.html` in a browser. The timeline works directly from the folder with
 
 The year axis starts 70% down the window. Drag it up or down, or focus it and use the arrow keys to resize the sections. The single scrollbar at the bottom moves both sections along the years; each section still scrolls vertically on its own. Select a poet’s name or lifeline to place their portrait, birth date, and dated works below the axis. Works start level with the portrait and show the cover, title, then publication year; when works share space, later entries stack lower. Hover over the name or portrait for both life dates. Use **A−** and **A+** in the bottom-right corner to decrease or increase the text size.
 
-Use **Filter poets** in the top-right corner, check the poets to keep, then select **Apply filter**. **Reset filter** restores all poets.
+Use **Filter poets** in the top-right toolbar, check the poets to keep, then select **Apply filter**. In filter mode the checkboxes stay at the left edge while you scroll through the years. **Reset filter** restores all poets.
 
 The site uses `Reading List.xlsx`: **Poets** for people and **Reading List** for works. The bands use approximate English-language literary period boundaries from [Boston College Libraries](https://libguides.bc.edu/englishlit/eras). Select a period title to see its characteristics; click outside or press **Escape** to close them. These are reference dates, not classifications of individual poets. The neutral Ancient Greek band keeps Homer on the axis outside those periods. The break compresses the gap before Old English, and band widths before 1837 are adjusted for readability.
 

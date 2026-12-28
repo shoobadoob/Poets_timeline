@@ -6,7 +6,14 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; font-size: .79rem; }
-.timeline { --split: 70%; position: relative; display: grid; height: 100dvh; grid-template-rows: var(--split) minmax(0, 1fr) 16px; }
+.timeline {
+  --split: 70%;
+  --toolbar-height: calc(max(52px, 2.4em + 10px) + env(safe-area-inset-top));
+  position: relative;
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: var(--toolbar-height) minmax(0, calc(var(--split) - var(--toolbar-height))) minmax(0, 1fr) 16px;
+}
 .viewport { min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .viewport::-webkit-scrollbar { display: none; }
 .year-scroll { min-width: 0; overflow-x: scroll; overflow-y: hidden; background: #eae5da; scrollbar-color: #8b8070 #eae5da; }
@@ -85,7 +92,7 @@ body { margin: 0; font-size: .79rem; }
 .break .era-label { position: static; width: 100%; text-align: center; }
 .lanes { position: relative; flex: 1 0 auto; padding: 28px 0 10px; background: #fff; }
 .lane { position: relative; height: calc(1.5rem + 4px); }
-.lifeline { --name-inset: 10pt; position: absolute; inset-block: 0; display: flex; align-items: center; cursor: pointer; }
+.lifeline { --name-inset: 10pt; --name-width: 0px; position: absolute; inset-block: 0; display: flex; align-items: center; cursor: pointer; }
 .lifeline::before {
   content: "";
   position: absolute;
@@ -104,9 +111,25 @@ body { margin: 0; font-size: .79rem; }
 .lifeline.open::after { content: ""; position: absolute; right: 0; top: 50%; width: 5px; height: 5px; border: solid #333; border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
 .life-name { position: relative; flex: none; margin-left: var(--name-inset); padding: 0 4px 0 2pt; border: 0; background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 .life-name:hover, .profile a:hover, .caption a:hover { text-decoration: underline; }
-.life-choice { display: inline-flex; align-items: center; gap: 5px; color: #5b5751; }
+.life-choice {
+  position: sticky;
+  left: 0;
+  display: inline-flex;
+  vertical-align: top;
+  align-items: center;
+  gap: 6px;
+  max-width: min(22rem, 80vw);
+  min-height: max(30px, calc(1.5rem + 4px));
+  margin: 0;
+  padding: 2px 8px;
+  color: #5b5751;
+  background: #fdfcf7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .life-choice input { flex: none; width: 1.15em; height: 1.15em; margin: 0; accent-color: #765045; cursor: pointer; }
-.lane:has(.life-choice) .lifeline { cursor: default; }
+.lanes.selecting .lane { height: auto; }
+.lanes.selecting .lifeline { cursor: default; }
 .lane.selected .life-name { font-weight: bold; }
 :focus-visible { outline: 2px solid #765045; outline-offset: 2px; }
 .birth-range { position: absolute; bottom: calc(50% - 2px); border-bottom: 4px dotted #76504580; }
@@ -140,14 +163,22 @@ body { margin: 0; font-size: .79rem; }
 .profile figcaption { margin-top: 5px; }
 .birthday { display: block; margin-top: 3px; color: #4a4844; }
 .filter-controls, .text-size-controls {
-  position: fixed;
-  z-index: 6;
-  right: max(20px, env(safe-area-inset-right));
   display: flex;
   gap: 4px;
 }
-.filter-controls { top: max(10px, env(safe-area-inset-top)); }
-.text-size-controls { bottom: calc(16px + max(12px, env(safe-area-inset-bottom))); }
+.filter-controls {
+  align-items: center;
+  justify-content: flex-end;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 12px;
+  border-bottom: 1px solid #14141230;
+  background: #fdfcf7;
+}
+.text-size-controls {
+  position: fixed;
+  z-index: 6;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(16px + max(12px, env(safe-area-inset-bottom)));
+}
 .timeline-button {
   min-width: 44px;
   min-height: 44px;

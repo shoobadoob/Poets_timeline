@@ -122,13 +122,14 @@ function layoutEras() {
 }
 
 function layoutLifeNames() {
-  const names = [...$("lanes").querySelectorAll(".life-name")];
+  const names = [...$("lanes").querySelectorAll(".lifeline > .life-name")];
   const widths = names.map(name => name.getBoundingClientRect().width);
   names.forEach((name, i) => name.parentElement.style.setProperty("--name-width", `${widths[i]}px`));
 }
 
 function renderLanes() {
   const lanes = $("lanes");
+  lanes.classList.toggle("selecting", Boolean(draftFilter));
   lanes.replaceChildren(...eras.map(era => band(era, false)));
   for (const poet of poets) {
     if (appliedFilter && !appliedFilter.has(poet)) continue;
@@ -146,6 +147,7 @@ function renderLanes() {
     line.style.setProperty("--documented-width", `${x(documentedEnd) - start}px`);
     const name = draftFilter ? make("label", "", "life-name life-choice") : make("button", poet.name, "life-name");
     name.title = `${dateLabel(poet.birth)} — ${dateLabel(poet.death)}`;
+    lane.append(line);
     if (draftFilter) {
       const checkbox = make("input");
       checkbox.type = "checkbox";
@@ -156,14 +158,14 @@ function renderLanes() {
         updateFilterControls();
       };
       name.append(checkbox, make("span", poet.name));
+      lane.append(name);
     } else {
       name.type = "button";
       name.setAttribute("aria-pressed", String(poet === selected));
       name.onclick = () => select(poet, lane, name);
       line.onclick = event => { if (event.target === line) select(poet, lane, name); };
+      line.append(name);
     }
-    line.append(name);
-    lane.append(line);
     lanes.append(lane);
   }
   layoutLifeNames();
@@ -342,16 +344,34 @@ function select(poet, lane, name) {
 
 function updateFilterControls() {
   const button = $("poet-filter");
-  button.textContent = draftFilter ? "Apply filter" : appliedFilter ? "Reset filter" : "Filter poets";
+  button.textContent = draftFilter ? `Apply filter (${draftFilter.size})` : appliedFilter ? "Reset filter" : "Filter poets";
   button.setAttribute("aria-disabled", String(draftFilter?.size === 0));
   $("cancel-filter").hidden = !draftFilter;
 }
 
 function updateFilterView(message) {
+  const top = $("viewport");
+  const bottomGap = top.scrollHeight - top.clientHeight - top.scrollTop;
   updateFilterControls();
   renderLanes();
   renderSelection();
+  top.scrollTop = Math.max(0, top.scrollHeight - top.clientHeight - bottomGap);
   $("filter-status").textContent = message;
+}
+
+function revealFilteredPoet() {
+  const top = $("viewport");
+  const row = $("lanes").querySelector(".selected");
+  const view = top.getBoundingClientRect();
+  const bounds = row.getBoundingClientRect();
+  const visibleTop = Math.max(view.top, $("eras").getBoundingClientRect().bottom);
+  if (bounds.top < visibleTop) top.scrollTop -= visibleTop - bounds.top + 4;
+  else if (bounds.bottom > view.bottom) top.scrollTop += bounds.bottom - view.bottom + 4;
+
+  const birthX = x(selected.birth.year);
+  if (birthX < top.scrollLeft || birthX > top.scrollLeft + top.clientWidth - Math.min(140, top.clientWidth / 2)) {
+    top.scrollLeft = birthX - 12;
+  }
 }
 
 $("poet-filter").onclick = () => {
@@ -363,6 +383,7 @@ $("poet-filter").onclick = () => {
     if (!appliedFilter.has(selected)) [selected] = appliedFilter;
     updateFilterView(`Showing ${appliedFilter.size} of ${poets.length} poets.`);
     if (selected !== previous) $("details-viewport").scrollTop = 0;
+    revealFilteredPoet();
   } else if (appliedFilter) {
     appliedFilter = null;
     updateFilterView(`Showing all ${poets.length} poets.`);
