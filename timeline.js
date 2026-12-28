@@ -30,9 +30,9 @@ const eras = [
     ["Imagination", "Nature", "Strong emotion", "Individual voice", "Folklore"]],
   [1837, 1901, null, "#e5ddf6", "1837", "Victorian",
     ["Industrial life", "Social reform", "Serial fiction", "Dramatic monologues", "Faith and doubt"]],
-  [1901, 1940, null, "#f8e9d1", "1901", "Modernist",
+  [1901, 1940, null, "#dce5eb", "1901", "Modernist",
     ["Fragmentation", "Free verse", "Interior monologue", "Shifting viewpoints", "Formal experimentation"]],
-  [1940, lastYear, null, "#e6efe2", "c. 1940", "Postmodern & postcolonial",
+  [1940, lastYear, null, "#edf0f2", "c. 1940", "Postmodern & postcolonial",
     ["Metafiction", "Mixed genres", "Rewriting the canon", "Colonial legacies", "Hybrid identities"]]
 ];
 let selected = poets.find(poet => poet.name === "Hazel Hall") ?? poets.at(-1);
