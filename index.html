@@ -10,6 +10,11 @@
   <script defer src="timeline.js"></script>
 </head>
 <body>
+  <div class="filter-controls" role="group" aria-label="Poet filter">
+    <button type="button" class="timeline-button" id="poet-filter" aria-controls="lanes">Filter poets</button>
+    <button type="button" class="timeline-button" id="cancel-filter" hidden>Cancel</button>
+    <span id="filter-status" class="sr-only" role="status"></span>
+  </div>
   <main class="timeline" id="timeline" aria-label="Poets in Time">
     <section id="viewport" class="viewport" tabindex="0" aria-label="Literary periods and poet lifelines">
       <div id="chart" class="chart">
@@ -31,8 +36,8 @@
     </div>
   </main>
   <div class="text-size-controls" role="group" aria-label="Text size">
-    <button type="button" class="text-size" id="text-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
-    <button type="button" class="text-size" id="text-larger" aria-label="Increase text size" title="Increase text size">A+</button>
+    <button type="button" class="timeline-button" id="text-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+    <button type="button" class="timeline-button" id="text-larger" aria-label="Increase text size" title="Increase text size">A+</button>
   </div>
 </body>
 </html>

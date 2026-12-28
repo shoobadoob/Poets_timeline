@@ -36,6 +36,8 @@ const eras = [
     ["Metafiction", "Mixed genres", "Rewriting the canon", "Colonial legacies", "Hybrid identities"]]
 ];
 let selected = poets.find(poet => poet.name === "Hazel Hall") ?? poets.at(-1);
+let appliedFilter = null;
+let draftFilter = null;
 let modernWidth;
 
 function x(year) {
@@ -125,17 +127,11 @@ function layoutLifeNames() {
   names.forEach((name, i) => name.parentElement.style.setProperty("--name-width", `${widths[i]}px`));
 }
 
-function renderChart() {
-  modernWidth = Math.max(880, $("viewport").clientWidth - 38);
-  const width = `${Math.ceil(x(lastYear) + 20)}px`;
-  $("chart").style.width = width;
-  $("details-chart").style.width = width;
-  $("year-scroll-track").style.width = width;
-  $("eras").replaceChildren(...eras.map(era => band(era, true)));
-  layoutEras();
+function renderLanes() {
   const lanes = $("lanes");
   lanes.replaceChildren(...eras.map(era => band(era, false)));
   for (const poet of poets) {
+    if (appliedFilter && !appliedFilter.has(poet)) continue;
     const lane = make("div", "", `lane${poet === selected ? " selected" : ""}`);
     const start = x(poet.birth.year);
     const end = x(poet.death?.year ?? lastYear);
@@ -148,17 +144,40 @@ function renderChart() {
     const documentedEnd = Math.max(poet.birth.year, ...poet.works.filter(w => w.date)
       .map(w => w.date.range?.[0] ?? w.date.year));
     line.style.setProperty("--documented-width", `${x(documentedEnd) - start}px`);
-    const name = make("button", poet.name, "life-name");
-    name.type = "button";
-    name.setAttribute("aria-pressed", String(poet === selected));
+    const name = draftFilter ? make("label", "", "life-name life-choice") : make("button", poet.name, "life-name");
     name.title = `${dateLabel(poet.birth)} — ${dateLabel(poet.death)}`;
-    name.onclick = () => select(poet, lane, name);
-    line.onclick = event => { if (event.target === line) select(poet, lane, name); };
+    if (draftFilter) {
+      const checkbox = make("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = draftFilter.has(poet);
+      checkbox.onchange = () => {
+        if (checkbox.checked) draftFilter.add(poet);
+        else draftFilter.delete(poet);
+        updateFilterControls();
+      };
+      name.append(checkbox, make("span", poet.name));
+    } else {
+      name.type = "button";
+      name.setAttribute("aria-pressed", String(poet === selected));
+      name.onclick = () => select(poet, lane, name);
+      line.onclick = event => { if (event.target === line) select(poet, lane, name); };
+    }
     line.append(name);
     lane.append(line);
     lanes.append(lane);
   }
   layoutLifeNames();
+}
+
+function renderChart() {
+  modernWidth = Math.max(880, $("viewport").clientWidth - 38);
+  const width = `${Math.ceil(x(lastYear) + 20)}px`;
+  $("chart").style.width = width;
+  $("details-chart").style.width = width;
+  $("year-scroll-track").style.width = width;
+  $("eras").replaceChildren(...eras.map(era => band(era, true)));
+  layoutEras();
+  renderLanes();
   const ticks = [];
   for (const [from, to, , tone] of eras) {
     if (!tone) {
@@ -320,6 +339,50 @@ function select(poet, lane, name) {
   renderSelection();
   $("details-viewport").scrollTop = 0;
 }
+
+function updateFilterControls() {
+  const button = $("poet-filter");
+  button.textContent = draftFilter ? "Apply filter" : appliedFilter ? "Reset filter" : "Filter poets";
+  button.setAttribute("aria-disabled", String(draftFilter?.size === 0));
+  $("cancel-filter").hidden = !draftFilter;
+}
+
+function updateFilterView(message) {
+  updateFilterControls();
+  renderLanes();
+  renderSelection();
+  $("filter-status").textContent = message;
+}
+
+$("poet-filter").onclick = () => {
+  if (draftFilter) {
+    if (!draftFilter.size) return;
+    appliedFilter = draftFilter;
+    draftFilter = null;
+    const previous = selected;
+    if (!appliedFilter.has(selected)) [selected] = appliedFilter;
+    updateFilterView(`Showing ${appliedFilter.size} of ${poets.length} poets.`);
+    if (selected !== previous) $("details-viewport").scrollTop = 0;
+  } else if (appliedFilter) {
+    appliedFilter = null;
+    updateFilterView(`Showing all ${poets.length} poets.`);
+  } else {
+    draftFilter = new Set();
+    updateFilterView("Select the poets you want to keep, then choose Apply filter.");
+  }
+};
+
+function cancelFilter() {
+  if (!draftFilter) return;
+  draftFilter = null;
+  updateFilterView("Filter canceled.");
+  $("poet-filter").focus({ preventScroll: true });
+}
+
+$("cancel-filter").onclick = cancelFilter;
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !document.querySelector(":popover-open")) cancelFilter();
+});
 
 renderChart();
 const viewport = $("viewport");
