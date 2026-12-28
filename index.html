@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Poets in Time</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="poets-data.js"></script>
+  <script defer src="timeline.js"></script>
+</head>
+<body>
+  <main class="timeline" id="timeline" aria-label="Poets in Time">
+    <section id="viewport" class="viewport" tabindex="0" aria-label="Literary periods and poet lifelines">
+      <div id="chart" class="chart">
+        <div id="eras" class="eras"></div>
+        <div id="lanes" class="lanes" role="group" aria-label="Poet lifelines"></div>
+      </div>
+    </section>
+    <div id="axis-handle" class="axis-handle" role="separator" aria-label="Timeline height" aria-orientation="horizontal"
+      aria-controls="viewport details-viewport" aria-valuemin="20" aria-valuemax="85" aria-valuenow="70" tabindex="0"
+      title="Drag to move the timeline up or down"></div>
+    <section id="details-viewport" class="viewport details-viewport" tabindex="0" aria-label="Selected poet and publications">
+      <div id="details-chart" class="chart">
+        <div id="axis" class="axis" aria-hidden="true"></div>
+        <div id="incidents" class="incidents" role="group" aria-label="Dated events for the selected poet"></div>
+      </div>
+    </section>
+    <div id="year-scroll" class="year-scroll" role="region" aria-label="Scroll through years" tabindex="0">
+      <div id="year-scroll-track" class="year-scroll-track"></div>
+    </div>
+  </main>
+  <div class="text-size-controls" role="group" aria-label="Text size">
+    <button type="button" class="text-size" id="text-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+    <button type="button" class="text-size" id="text-larger" aria-label="Increase text size" title="Increase text size">A+</button>
+  </div>
+</body>
+</html>
